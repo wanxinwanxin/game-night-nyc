@@ -84,6 +84,13 @@ const DATA = {
     moves: [ { t: 'Conference Wi-Fi drops', dmg: 8 }, { t: 'HDMI adapter not found', dmg: 6, breakShield: true },
       { t: '"Can you zoom in?"', dmg: 4, hits: 2 }, { t: 'It worked on my machine', dmg: 11 }, { t: '"So… is it just a wrapper?"', dmg: 13 } ],
     enrage: { at: 0.5, t: 'THE DEMO GODS ARE ANGRY', dmgPlus: 2 } },
+  story: [ // one Slack message per zone, shown on the map (index = zone; last = final boss)
+    ['🧑‍💼 Manager', 'Welcome aboard! Your coding agent now has write access to prod. What could go wrong?'],
+    ['📈 PM', 'Customers love the chatbot. Legal has… questions.'],
+    ['🚨 SRE', 'Traffic 10×\'d overnight. The pager is warming up.'],
+    ['👔 CEO', 'love it!! one tiny ask before the demo…'],
+    ['🎪 Events team', 'You\'re on stage in 5 minutes. The Wi-Fi is "mostly fine".'],
+  ],
   loseLines: ['skill issue.', 'Your demo crashed. Skill issue.', 'git blame says: skill issue.', 'Have you tried more skills?'],
 };
 
@@ -224,7 +231,9 @@ function mapScreen() {
     if (row.kind === 'choice') { const P = DATA.pillars[row.pillar]; html += `<div class="zone" style="--pc:${P.color}">PILLAR ${P.n} · ${esc(P.name)}</div>`; }
   }
   html += `<div class="row start ${G.row < 0 ? 'here' : 'done'}"><div class="node startnode">🎒 You, a junior AI engineer</div></div>`;
-  app().innerHTML = `<div class="screen map">${hud()}<div class="maphint">Pick your next node ↑</div><div class="mapscroll">${html}</div>${skillsMapPanel()}</div>`;
+  const st = G.rows[next] && DATA.story[G.rows[next].zone];
+  const slack = st ? `<div class="slack"><span class="sa">${esc(st[0])}</span> <span class="sc">#launch-day</span><div class="sm">${esc(st[1])}</div></div>` : '';
+  app().innerHTML = `<div class="screen map">${hud()}${slack}<div class="maphint">Pick your next node ↑</div><div class="mapscroll">${html}</div>${skillsMapPanel()}</div>`;
   app().querySelectorAll(`.row[data-r="${next}"] .node`).forEach(b => b.onclick = () => chooseNode(+b.dataset.i));
   const nr = app().querySelector('.row.next');
   if (nr) setTimeout(() => nr.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
