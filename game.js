@@ -5,6 +5,8 @@
 // All art is emoji + CSS. Everything tweakable lives in DATA (twist-friendly).
 
 const DATA = {
+  ranks: [ // [min score, title] — score = skills learned + 5 if you survived the demo
+    [0, 'Prompt Intern'], [4, 'Junior AI Engineer'], [7, 'AI Engineer'], [10, 'Senior AI Engineer'], [13, 'Staff AI Engineer'], [16, 'Principal Demo Survivor'] ],
   rules: {
     playerHp: 60,        // starting max sanity
     handSize: 3,         // skills drawn per turn
@@ -78,7 +80,7 @@ const DATA = {
     { name: 'Scope Creep', emoji: '🐙', hp: 44, weak: ['product', 'lead', 'loop'], quote: '"Just one tiny ask…"', moves: [
       { t: '"Can it also do voice?"', dmg: 6 }, { t: 'Adds 14 requirements', dmg: 2, hits: 3 }, { t: 'Moves the deadline up', dmg: 10 } ] },
   ],
-  final: { name: 'The Live Demo', emoji: '🎤', hp: 90, final: true, weak: ['agency', 'lead', 'evals', 'prodops'], quote: '"Okay… let\'s see it live!"',
+  final: { name: 'The Live Demo', emoji: '🎤', hp: 80, final: true, weak: ['agency', 'lead', 'evals', 'prodops'], quote: '"Okay… let\'s see it live!"',
     moves: [ { t: 'Conference Wi-Fi drops', dmg: 8 }, { t: 'HDMI adapter not found', dmg: 6, breakShield: true },
       { t: '"Can you zoom in?"', dmg: 4, hits: 2 }, { t: 'It worked on my machine', dmg: 11 }, { t: '"So… is it just a wrapper?"', dmg: 13 } ],
     enrage: { at: 0.5, t: 'THE DEMO GODS ARE ANGRY', dmgPlus: 2 } },
@@ -240,7 +242,11 @@ async function chooseNode(i) {
   }
   if (n.type === 'bug') return battle(n.bug, 'bug');
   if (n.type === 'boss') return battle(n.enemy, 'boss');
-  if (n.type === 'final') return battle(n.enemy, 'final');
+  if (n.type === 'final') {
+    G.hp = G.maxHp;
+    app().innerHTML = `<div class="screen center">${hud()}<div class="huge bob">😴</div><h2>The night before the demo</h2><p>You actually slept 8 hours. <b>Full sanity.</b></p><p class="dim">Next: 🎤 The Live Demo — weak to ${n.enemy.weak.map(w => S(w).emoji + ' ' + esc(sname(w))).join(', ')}</p><button class="big go" id="cont">Go on stage 🎤</button></div>`;
+    SFX.heal(); $('#cont').onclick = () => { SFX.click(); battle(n.enemy, 'final'); }; return;
+  }
 }
 
 function offerSkills(pillar) {
@@ -297,6 +303,7 @@ function nextEnemy() {
 let B = null;
 function battle(enemyDef, kind) {
   const e = JSON.parse(JSON.stringify(enemyDef));
+  G.fights = (G.fights || 0) + 1;
   B = { e, kind, hp: e.hp, maxHp: e.hp, move: ri(0, e.moves.length - 1), shield: 0, combo: 0, lastPillar: null,
     mark: 0, buff: 0, double: false, stunned: false, stunCd: 0, turn: 0, enraged: false, busy: false, hand: [] };
   app().innerHTML = `<div class="screen battle ${kind}">${hud()}
@@ -305,7 +312,7 @@ function battle(enemyDef, kind) {
       <div class="bar ebar"><i id="ehp"></i><span id="ehpt"></span></div>
       <div class="weakline">weak to: ${e.weak.map(w => `<span>${S(w).emoji} ${esc(sname(w))}</span>`).join('')}</div>
       <div class="status" id="estatus"></div></div>
-    <div class="log" id="log">${esc(e.quote || 'A wild ' + e.name + ' appears!')}</div>
+    <div class="log" id="log">${G.fights > 1 ? esc(e.quote || 'A wild ' + e.name + ' appears!') : '👇 Tap a skill to use it. Cards marked <b class="weak">WEAK!</b> do 2× damage.'}</div>
     <div class="me" id="me"><span id="mstatus"></span><span id="combo"></span></div>
     <div class="hand" id="hand"></div></div>`;
   banner(`${e.emoji} ${esc(e.name)}`, kind === 'final' ? 'final' : 'boss');
@@ -444,11 +451,13 @@ function endScreen(won) {
   const secs = Math.round((Date.now() - G.stats.start) / 1000), skills = G.deck.filter(id => S(id).pillar !== 'none').length;
   if (won) store.set('wins', store.get('wins', 0) + 1);
   const killer = B && B.e;
-  const share = won ? `I survived The Live Demo in SKILL ISSUE with ${skills}/20 skills from the AI Engineering Skills Map 🎤🔥`
-    : `${killer.emoji} ${killer.name} beat me in SKILL ISSUE. Skill issue.`;
+  const score = skills + (won ? 5 : 0); const rank = DATA.ranks.filter(r => score >= r[0]).pop()[1];
+  const share = won ? `I survived The Live Demo in SKILL ISSUE as a ${rank} with ${skills}/20 skills from the AI Engineering Skills Map 🎤🔥`
+    : `${killer.emoji} ${killer.name} beat me in SKILL ISSUE. Rank: ${rank}. Skill issue.`;
   app().innerHTML = `<div class="screen center end ${won ? 'won' : 'lost'}">
     <div class="huge ${won ? 'bob' : 'wobble'}">${won ? '🏆' : '💀'}</div>
     <h1>${won ? 'DEMO SURVIVED!' : esc(pick(DATA.loseLines))}</h1>
+    <div class="rank">Rank: <b>${esc(rank)}</b></div>
     <p>${won ? 'The Wi-Fi held. The judges nodded. You shipped it. 🚢' : `Defeated by ${killer.emoji} <b>${esc(killer.name)}</b>.`}</p>
     <div class="stats"><div><b>${skills}/20</b>skills</div><div><b>${G.stats.crits}</b>weak-spot hits</div><div><b>${G.stats.maxHit}</b>biggest hit</div><div><b>${secs}s</b>run time</div></div>
     ${skillsMapPanel()}
