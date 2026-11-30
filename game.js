@@ -389,8 +389,8 @@ async function applySkill(id) {
     if (weak) { SFX.crit(); shake(true); } else { SFX.hit(); shake(false); }
     updateBattle(); if (B.hp <= 0) break; if (hits > 1) await wait(180);
   }
-  if (sk.mark) { B.mark += sk.mark; floatText(foe, '📊 MARKED', 'yellow'); }
-  if (sk.stun) { if (B.stunCd <= 0) { B.stunned = true; B.stunCd = 2; floatText(foe, '😵 CAUGHT IN REVIEW', 'yellow'); } else floatText(foe, 'already reviewed…', ''); }
+  if (sk.mark) { B.mark += sk.mark; floatText(foe, '📊 MARKED', 'yellow low'); }
+  if (sk.stun) { if (B.stunCd <= 0) { B.stunned = true; B.stunCd = 2; floatText(foe, '😵 CAUGHT IN REVIEW', 'yellow low'); } else floatText(foe, 'already reviewed…', ''); }
   G.stats.dmg += total; G.stats.maxHit = Math.max(G.stats.maxHit, total);
   if (weak) { G.stats.crits++; banner(`SUPER EFFECTIVE!<small>${esc(sk.name)} vs ${esc(B.e.name)}</small>`, 'crit'); }
   else if (B.combo > 0) banner(`🔗 COMBO ×${B.combo + 1}`, 'combo');
@@ -475,7 +475,22 @@ document.addEventListener('keydown', ev => {
 });
 function toggleSound() { SFX.on = !SFX.on; $('#snd').textContent = SFX.on ? '🔊' : '🔇'; if (SFX.on) SFX.click(); }
 
+// Dev/trailer hook: ?fight=final|<boss or bug name prefix>&deck=id,id&ehp=40 jumps straight into a fight.
+function devStart() {
+  const f = (params.get('fight') || '').toLowerCase(); if (!f) return false;
+  newRun();
+  const deck = (params.get('deck') || '').split(',').filter(id => DATA.skills[id]);
+  if (deck.length) G.deck = deck;
+  const all = DATA.bosses.concat(DATA.bugs);
+  const enemy = f === 'final' ? DATA.final : all.find(e => e.name.toLowerCase().startsWith(f)) || DATA.bosses[0];
+  const kind = f === 'final' ? 'final' : DATA.bugs.includes(enemy) ? 'bug' : 'boss';
+  G.row = kind === 'final' ? G.rows.length - 1 : 1;
+  battle(enemy, kind);
+  const ehp = parseInt(params.get('ehp'), 10); if (ehp > 0) { B.hp = Math.min(B.maxHp, ehp); updateBattle(); }
+  return true;
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   $('#snd').onclick = toggleSound;
-  titleScreen();
+  if (!devStart()) titleScreen();
 });
