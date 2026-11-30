@@ -18,6 +18,7 @@ Built in ~1 hour at **AI Dev 26 x NYC — Game Night** (Nov 30, 2026) by **Xin +
 ## 🌀 The twist: great artists steal
 Borrowed with love from other Game Night teams and credited in-game:
 - 🐀 **Pizza Rat** from *Subway Signal: NYC* (a bug you fight on the map).
+- 🦄 **Rainbow Unicorn** from *Subway Signal: NYC* (a starter skill).
 - 🪫 **The dying phone** from *Last TR-AI-N Home* (The Live Demo drains your laptop to 1% and blacks out your cards for a turn).
 
 ## Tech
