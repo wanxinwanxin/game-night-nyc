@@ -12,10 +12,11 @@ Built in ~1 hour at **AI Dev 26 x NYC — Game Night** (Nov 30, 2026) by **Xin +
 - Each node is a choice: **learn a skill**, take a **coffee break**, or squash a **bug** for an extra skill.
 - Every skill is a real skill from the map, with its own effect (Evals marks the enemy, Reviewing the work cancels its next attack, Directing the workflow doubles your next skill…).
 - Every boss has **weaknesses** (2× damage). Chain skills from the same pillar for **combos**.
-- Lose and the game tells you the truth: *skill issue.*
+- Your team messages you in #launch-day as you climb (manager → PM → SRE → CEO → events team).
+- Finish with a rank from *Prompt Intern* to *Principal Demo Survivor*. Lose and the game tells you the truth: *skill issue.*
 
 ## Tech
-Plain HTML + CSS + JS, no build step, no dependencies, no network calls. All game content (skills, bosses, rules) lives in one `DATA` object at the top of `game.js`. Add `?seed=123` for a repeatable run.
+Plain HTML + CSS + JS, no build step, no dependencies, no network calls. All game content (skills, bosses, rules) lives in one `DATA` object at the top of `game.js`. Add `?seed=123` for a repeatable run, `?timer=5` for a 5-second turn clock.
 
 ## Credits
 - Map content: [AI Engineering Skills Map](https://www.deeplearning.ai/resources/ai-engineering-skills) by Andrew Ng & DeepLearning.AI (skill names used as the game's map and abilities).
