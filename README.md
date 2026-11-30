@@ -15,10 +15,16 @@ Built in ~1 hour at **AI Dev 26 x NYC — Game Night** (Nov 30, 2026) by **Xin +
 - Your team messages you in #launch-day as you climb (manager → PM → SRE → CEO → events team).
 - Finish with a rank from *Prompt Intern* to *Principal Demo Survivor*. Lose and the game tells you the truth: *skill issue.*
 
+## 🌀 The twist: great artists steal
+Borrowed with love from other Game Night teams and credited in-game:
+- 🐀 **Pizza Rat** from *Subway Signal: NYC* (a bug you fight on the map).
+- 🪫 **The dying phone** from *Last TR-AI-N Home* (The Live Demo drains your laptop to 1% and blacks out your cards for a turn).
+
 ## Tech
 Plain HTML + CSS + JS, no build step, no dependencies, no network calls. All game content (skills, bosses, rules) lives in one `DATA` object at the top of `game.js`. Add `?seed=123` for a repeatable run, `?timer=5` for a 5-second turn clock.
 
 ## Credits
 - Map content: [AI Engineering Skills Map](https://www.deeplearning.ai/resources/ai-engineering-skills) by Andrew Ng & DeepLearning.AI (skill names used as the game's map and abilities).
 - Art: system emoji + CSS. Sound: synthesized with WebAudio. No third-party assets.
+- Twist elements: Pizza Rat (idea from team *Subway Signal: NYC*), dying phone (idea from team *Last TR-AI-N Home*).
 - Everything in this repo was made tonight.
