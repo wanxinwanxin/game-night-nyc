@@ -16,6 +16,7 @@ const DATA = {
     coffeeHeal: 20,
     winHeal: 20,         // heal after beating a boss
     bugMaxHp: 5,         // max HP bonus after beating a bug
+    turnTimer: 0,        // seconds per turn; 0 = off. When it runs out, a random skill fires.
   },
   pillars: {
     apps:   { n: '01', name: 'Building and deploying AI applications', short: 'AI Apps',        color: '#c39bff' },
@@ -353,6 +354,20 @@ function startTurn() {
   $('#hand').innerHTML = B.hand.map((id, i) => cardHTML(id, i, B.e)).join('');
   $('#hand').querySelectorAll('.card').forEach(c => c.onclick = () => play(c.dataset.id, c));
   B.busy = false; updateBattle();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(B.timerId); const secs = +(params.get('timer') || DATA.rules.turnTimer); if (!secs) return;
+  let t = secs * 10; const bar = document.createElement('div'); bar.className = 'ttimer'; bar.innerHTML = '<i></i><span></span>';
+  $('#hand').before(bar);
+  const tick = () => {
+    if (!B || B.busy) { clearInterval(B.timerId); bar.remove(); return; }
+    bar.querySelector('i').style.width = (t / (secs * 10) * 100) + '%'; bar.querySelector('span').textContent = `⏱️ ${Math.ceil(t / 10)}s`;
+    bar.classList.toggle('hurry', t <= 30);
+    if (t-- <= 0) { clearInterval(B.timerId); bar.remove(); const cs = [...$('#hand').querySelectorAll('.card:not([disabled])')]; if (cs.length) { banner('⏱️ TOO SLOW!', 'final'); const c = pick(cs); play(c.dataset.id, c); } }
+  };
+  tick(); B.timerId = setInterval(tick, 100);
 }
 
 function log(t) { $('#log').innerHTML = t; }
