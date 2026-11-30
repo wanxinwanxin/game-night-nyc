@@ -26,12 +26,13 @@ const DATA = {
     none:   { n: '',   name: 'Starter kit',                            short: 'Starter',        color: '#9a93b0' },
   },
   zoneOrder: ['agents', 'apps', 'swe', 'shape'], // bottom -> top of the map
-  starters: ['google', 'chatbot', 'shipit'],
+  starters: ['google', 'chatbot', 'shipit', 'unicorn'],
   skills: {
     // starter kit (not on the map)
     google:   { name: 'Google the error', emoji: '🔎', pillar: 'none', dmg: 6 },
     chatbot:  { name: 'Ask a chatbot', emoji: '💬', pillar: 'none', rand: [2, 11] },
     shipit:   { name: 'Ship it anyway', emoji: '🚢', pillar: 'none', dmg: 10, self: 3 },
+    unicorn:  { name: 'Rainbow Unicorn', emoji: '🦄', pillar: 'none', dmg: 7, heal: 3, stolen: 'Subway Signal: NYC' },
     // 01 Building and deploying AI applications
     llm:      { name: 'LLM foundations', emoji: '🧠', pillar: 'apps', dmg: 10 },
     rag:      { name: 'Grounding models with data', short: 'Grounding (RAG)', emoji: '📚', pillar: 'apps', dmg: 12 },
@@ -60,6 +61,7 @@ const DATA = {
   // 🌀 TWIST (6:30): "great artists steal" — borrowed with love from other Game Night teams, credited in-game.
   stolen: [
     { what: '🐀 Pizza Rat', from: 'Subway Signal: NYC' },
+    { what: '🦄 Rainbow Unicorn', from: 'Subway Signal: NYC' },
     { what: '🪫 the dying phone that blacks out your screen', from: 'Last TR-AI-N Home' },
   ],
   bugs: [
@@ -296,7 +298,7 @@ function cardHTML(id, i, enemy) {
   const weak = enemy && enemy.weak.includes(id);
   return `<button class="card ${weak ? 'isweak' : ''}" style="--pc:${P.color}" data-id="${id}" data-i="${i}">
     ${weak ? '<span class="wk">WEAK! 2×</span>' : ''}<span class="ce">${sk.emoji}</span><span class="cn">${esc(sname(id))}</span>
-    <span class="cd">${skillDesc(sk)}</span><span class="cp">${P.n ? P.n + ' ' : ''}${P.short}</span><kbd>${i + 1}</kbd></button>`;
+    <span class="cd">${skillDesc(sk)}</span><span class="cp">${sk.stolen ? '🌀 stolen · ' + esc(sk.stolen) : (P.n ? P.n + ' ' : '') + P.short}</span><kbd>${i + 1}</kbd></button>`;
 }
 
 function rewardScreen(title, ids, after, sub = '') {
