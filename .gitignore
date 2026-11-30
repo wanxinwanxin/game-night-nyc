@@ -1,0 +1,4 @@
+.context/
+.venv/
+node_modules/
+*.webm
