@@ -57,7 +57,14 @@ const DATA = {
     lead:     { name: 'Communicating and leading', short: 'Communicate & lead', emoji: '📣', pillar: 'shape', dmg: 3, heal: 10 },
     agency:   { name: 'High agency ownership', short: 'High agency', emoji: '🔥', pillar: 'shape', dmg: 16, self: 3 },
   },
+  // 🌀 TWIST (6:30): "great artists steal" — borrowed with love from other Game Night teams, credited in-game.
+  stolen: [
+    { what: '🐀 Pizza Rat', from: 'Subway Signal: NYC' },
+    { what: '🪫 the dying phone that blacks out your screen', from: 'Last TR-AI-N Home' },
+  ],
   bugs: [
+    { name: 'Pizza Rat', emoji: '🐀', hp: 20, stolen: 'Subway Signal: NYC', weak: ['review', 'secure', 'data'], quote: '🍕 It dragged a whole slice onto your keyboard.', moves: [
+      { t: 'Steals your lunch slice', dmg: 5 }, { t: 'Scurries across your keyboard', dmg: 2, hits: 3 } ] },
     { name: 'Off-by-One Bug', emoji: '🐛', hp: 20, weak: ['review', 'cafound', 'fullstack'], moves: [
       { t: 'Index out of range', dmg: 4 }, { t: 'Loops one extra time', dmg: 2, hits: 2 } ] },
     { name: 'Merge Conflict', emoji: '🔀', hp: 20, weak: ['direct', 'loop', 'review'], moves: [
@@ -82,7 +89,7 @@ const DATA = {
       { t: '"Can it also do voice?"', dmg: 6 }, { t: 'Adds 14 requirements', dmg: 2, hits: 3 }, { t: 'Moves the deadline up', dmg: 10 } ] },
   ],
   final: { name: 'The Live Demo', emoji: '🎤', hp: 80, final: true, weak: ['agency', 'lead', 'evals', 'prodops'], quote: '"Okay… let\'s see it live!"',
-    moves: [ { t: 'Conference Wi-Fi drops', dmg: 8 }, { t: 'HDMI adapter not found', dmg: 6, breakShield: true },
+    moves: [ { t: 'Conference Wi-Fi drops', dmg: 8 }, { t: 'Your laptop hits 1%. No charger.', dmg: 4, blackout: true, stolen: 'Last TR-AI-N Home' }, { t: 'HDMI adapter not found', dmg: 6, breakShield: true },
       { t: '"Can you zoom in?"', dmg: 4, hits: 2 }, { t: 'It worked on my machine', dmg: 11 }, { t: '"So… is it just a wrapper?"', dmg: 13 } ],
     enrage: { at: 0.5, t: 'THE DEMO GODS ARE ANGRY', dmgPlus: 2 } },
   story: [ // one Slack message per zone, shown on the map (index = zone; last = final boss)
@@ -168,6 +175,7 @@ function newRun() {
     rows.push({ zone: z, pillar, kind: 'choice', nodes: types.map(t => ({ type: t, bug: t === 'bug' ? pick(DATA.bugs) : null })) });
     rows.push({ zone: z, pillar, kind: 'boss', nodes: [{ type: 'boss', enemy: bosses[z] }] });
   });
+  const firstBug = rows.flatMap(r => r.nodes).find(n => n.type === 'bug'); if (firstBug) firstBug.bug = DATA.bugs[0];
   rows.push({ zone: 4, pillar: null, kind: 'final', nodes: [{ type: 'final', enemy: DATA.final }] });
   G = { rows, row: -1, picked: [], hp: DATA.rules.playerHp, maxHp: DATA.rules.playerHp, deck: DATA.starters.slice(),
     stats: { turns: 0, dmg: 0, crits: 0, maxHit: 0, start: Date.now() } };
@@ -193,8 +201,9 @@ function titleScreen() {
     <div class="pitch">You're a junior AI engineer trying to survive <b>🎤 The Live Demo</b> by collecting real skills from the map and using them to beat bosses like <b>🌀 Hallucination</b>, <b>💉 Prompt Injection</b> and <b>📟 3am Prod Outage</b>.</div>
     <button class="big go" id="start">▶ START RUN</button>
     <ul class="how"><li>🗺️ Climb the 4 pillars of the map. Pick your path.</li><li>📚 Learn skills. Every boss has <b class="weak">WEAK</b>nesses (2× dmg).</li><li>🔗 Chain skills from the same pillar for combos.</li></ul>
+    <div class="twist">🌀 <b>Twist: great artists steal.</b> ${DATA.stolen.map(x => `${esc(x.what)} from <i>${esc(x.from)}</i>`).join(' · ')}. Thanks, teams!</div>
     ${runs ? `<div class="rec">Your record: ${wins} demo${wins === 1 ? '' : 's'} survived / ${runs} runs</div>` : ''}
-    <div class="credits">Map: <a href="https://www.deeplearning.ai/resources/ai-engineering-skills" target="_blank" rel="noopener">AI Engineering Skills Map</a> by Andrew Ng &amp; DeepLearning.AI · Made at AI Dev 26 x NYC Game Night by Xin + Claude (AI teammate) · Art: emoji</div>
+    <div class="credits">Map: <a href="https://www.deeplearning.ai/resources/ai-engineering-skills" target="_blank" rel="noopener">AI Engineering Skills Map</a> by Andrew Ng &amp; DeepLearning.AI · Made at AI Dev 26 x NYC Game Night by Xin + Claude (AI teammate) · Stolen with love: ${DATA.stolen.map(x => `${esc(x.what)} (${esc(x.from)})`).join(', ')} · Art: emoji</div>
   </div>`;
   $('#start').onclick = () => { SFX.click(); startRun(); };
 }
@@ -319,6 +328,7 @@ function battle(enemyDef, kind) {
   app().innerHTML = `<div class="screen battle ${kind}">${hud()}
     <div class="enemy"><div class="intent" id="intent"></div><div class="foe bob" id="foe">${e.emoji}</div>
       <div class="ename">${esc(e.name)} ${kind === 'boss' ? '<span class="tagb">BOSS</span>' : kind === 'final' ? '<span class="tagb fin">FINAL BOSS</span>' : '<span class="tagb bugt">BUG</span>'}</div>
+      ${e.stolen ? `<div class="stolen">🌀 stolen with love from <b>${esc(e.stolen)}</b></div>` : ''}
       <div class="bar ebar"><i id="ehp"></i><span id="ehpt"></span></div>
       <div class="weakline">weak to: ${e.weak.map(w => `<span>${S(w).emoji} ${esc(sname(w))}</span>`).join('')}</div>
       <div class="status" id="estatus"></div></div>
@@ -332,7 +342,7 @@ function battle(enemyDef, kind) {
 function intentText() {
   const m = B.e.moves[B.move]; const plus = B.enraged ? DATA.final.enrage.dmgPlus : 0;
   if (B.stunned) return `😵 Stunned — skips its turn`;
-  return `Next: <b>⚔️ ${m.dmg + plus}${m.hits ? '×' + m.hits : ''}</b> ${esc(m.t)}${m.breakShield ? ' (breaks 🛡️)' : ''}${m.heal ? ` (+${m.heal} hp)` : ''}`;
+  return `Next: <b>⚔️ ${m.dmg + plus}${m.hits ? '×' + m.hits : ''}</b> ${esc(m.t)}${m.breakShield ? ' (breaks 🛡️)' : ''}${m.heal ? ` (+${m.heal} hp)` : ''}${m.blackout ? ' (🪫 blacks out your cards)' : ''}`;
 }
 
 function updateBattle() {
@@ -353,6 +363,7 @@ function startTurn() {
   B.hand = shuffle(G.deck).slice(0, n);
   $('#hand').innerHTML = B.hand.map((id, i) => cardHTML(id, i, B.e)).join('');
   $('#hand').querySelectorAll('.card').forEach(c => c.onclick = () => play(c.dataset.id, c));
+  if (B.blackout) { B.blackout = false; $('#hand').querySelectorAll('.card').forEach(c => c.classList.add('dark')); }
   B.busy = false; updateBattle();
   startTimer();
 }
@@ -449,6 +460,7 @@ async function enemyTurn() {
     updateBattle(); if (G.hp <= 0) break; if (m.hits) await wait(200);
   }
   if (m.heal) { B.hp = Math.min(B.maxHp, B.hp + m.heal); floatText(foe, `+${m.heal}`, 'green'); }
+  if (m.blackout && G.hp > 0) { B.blackout = true; flash('darkflash'); banner('🪫 1% BATTERY', 'final'); log(`🪫 <b>${esc(m.t)}</b> Your screen goes dark… <small class="dim">(stolen from ${esc(m.stolen)})</small>`); await wait(700); }
   B.shield = 0; B.move = (B.move + 1) % B.e.moves.length;
   updateBattle(); await wait(500);
 }
