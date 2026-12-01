@@ -120,14 +120,14 @@ const sname = id => S(id).short || S(id).name;
 const store = { get(k, d) { try { const v = localStorage.getItem('skillissue.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('skillissue.' + k, JSON.stringify(v)); } catch (e) {} } };
 
-// ---------- sound (muted by default) ----------
+// ---------- sound (on by default; toggle top-right) ----------
 const SFX = {
-  on: false, ctx: null,
+  on: true, ctx: null,
   tone(f, d = 0.1, type = 'square', vol = 0.05, slide = 0, delay = 0) {
     if (!this.on) return;
     try {
       this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay;
+      const c = this.ctx; if (c.state === "suspended") c.resume(); const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + delay;
       o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
